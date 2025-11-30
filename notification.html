@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GMS • Module 7 — Notifications & Chat</title>
+<style>
+  :root{--bg:#041018;--card:#06222b;--accent:#06b6d4;--muted:#9fb}
+  body{margin:0;font-family:Inter,Arial;background:linear-gradient(180deg,#021018,#041018);color:#e8faff;padding:24px}
+  .wrap{max-width:1000px;margin:0 auto;display:grid;grid-template-columns:1fr 360px;gap:18px}
+  .card{background:linear-gradient(180deg,#072033,#041225);padding:14px;border-radius:12px}
+  .chat{height:380px;overflow:auto;padding:12px;border-radius:10px;background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent)}
+  .msg{padding:8px;border-radius:8px;margin-bottom:8px;max-width:80%}
+  .me{background:linear-gradient(90deg,#06b6d4,#07b39d);color:#02121a;margin-left:auto}
+  .them{background:rgba(255,255,255,0.02)}
+  input,textarea,button{padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit;width:100%}
+  .btn{background:linear-gradient(90deg,#06b6d4,#7c3aed);border:none;color:white;padding:10px;border-radius:10px;cursor:pointer}
+  small{color:var(--muted)}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <main class="card">
+      <h2>Team Chat</h2>
+      <div class="chat" id="chat"></div>
+      <textarea id="chat_msg" rows="3" placeholder="Type a message..."></textarea>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <input id="chat_name" placeholder="Your name (for demo)">
+        <button id="btnSend" class="btn">Send</button>
+      </div>
+      <hr style="opacity:.05;margin-top:12px">
+      <h3>Notifications</h3>
+      <input id="not_email" placeholder="Target email (optional)">
+      <input id="not_text" placeholder="Notification text">
+      <button id="btnNotify" class="btn">Send Notification</button>
+    </main>
+
+    <aside class="card">
+      <h3>Notifications Log</h3>
+      <div id="notifications" style="min-height:200px"></div>
+      <hr style="opacity:.05;margin:12px 0">
+      <h4>Seed / Controls</h4>
+      <button id="btnSeedChat" class="btn" style="width:100%">Seed Chat</button>
+      <button id="btnClear" style="width:100%;margin-top:8px;background:#ff6b6b;color:#041017;border:none;padding:10px;border-radius:8px">Clear</button>
+    </aside>
+  </div>
+
+<script>
+  const $=id=>document.getElementById(id);
+  function chatStore(){ return JSON.parse(localStorage.getItem('gms_chat')||'[]') }
+  function saveChat(a){ localStorage.setItem('gms_chat', JSON.stringify(a)) }
+  function notStore(){ return JSON.parse(localStorage.getItem('gms_notifications')||'[]') }
+  function saveNot(a){ localStorage.setItem('gms_notifications', JSON.stringify(a)) }
+
+  function renderChat(){ const c=chatStore(); $('chat').innerHTML = c.map(m=><div class="msg ${m.from==='me'?'me':'them'}"><small style="opacity:.85">${m.from}</small><div style="margin-top:6px">${m.text}</div><small style="opacity:.6">${m.date}</small></div>).join(''); $('chat').scrollTop = $('chat').scrollHeight; }
+  function renderNot(){ const n=notStore(); $('notifications').innerHTML = n.map(x=><div style="padding:8px;border-radius:8px;background:rgba(255,255,255,0.02);margin-bottom:8px"><strong>To:</strong> ${x.to} <div style="font-size:13px;color:#9fb">${x.text}</div><small>${x.date}</small></div>).join(''); }
+
+  $('btnSend').addEventListener('click', ()=>{ const name=$('chat_name').value.trim()||'Anon'; const txt=$('chat_msg').value.trim(); if(!txt) return; const c=chatStore(); c.push({from:'me',text:txt,date:new Date().toLocaleString()}); saveChat(c); $('chat_msg').value=''; renderChat(); });
+  $('btnNotify').addEventListener('click', ()=>{ const to = $('not_email').value.trim()||'all'; const txt=$('not_text').value.trim(); if(!txt) return; const n=notStore(); n.push({to,text:txt,date:new Date().toLocaleString()}); saveNot(n); $('not_text').value=''; renderNot(); alert('Notification stored (demo)'); });
+  $('btnSeedChat').addEventListener('click', ()=>{ saveChat([{from:'them',text:'Welcome to team chat!',date:new Date().toLocaleString()}]); saveNot([{to:'all',text:'Tournament update in 30 minutes',date:new Date().toLocaleString()}]); renderChat(); renderNot(); });
+  $('btnClear').addEventListener('click', ()=>{ if(confirm('Clear chat & notifications?')){ localStorage.removeItem('gms_chat'); localStorage.removeItem('gms_notifications'); renderChat(); renderNot(); }});
+
+  renderChat(); renderNot();
+</script>
+</body>
+</html>

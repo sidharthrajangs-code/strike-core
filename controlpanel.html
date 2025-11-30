@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GMS • Module 6 — Admin Panel</title>
+<style>
+  :root{--bg:#061018;--card:#071822;--accent:#ff6b6b;--muted:#9fb}
+  body{margin:0;font-family:Inter,Arial;background:linear-gradient(180deg,#04101a,#061018);color:#eaf7ff;padding:24px}
+  .wrap{max-width:1000px;margin:0 auto}
+  .card{background:linear-gradient(180deg,#072033,#041225);padding:16px;border-radius:12px;margin-bottom:12px}
+  button,input{padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit}
+  .danger{background:#ff6b6b;color:#041017;border:none;padding:8px;border-radius:8px}
+  .muted{color:var(--muted)}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h2>Admin Control Panel</h2>
+      <p class="muted">Manage users, tournaments, perform approvals and quick actions.</p>
+    </div>
+
+    <div class="card" id="usersCard">
+      <h3>Users</h3>
+      <div id="users"></div>
+    </div>
+
+    <div class="card" id="tCard">
+      <h3>Tournaments</h3>
+      <div id="tournaments"></div>
+    </div>
+
+    <div class="card">
+      <h3>Quick Utilities</h3>
+      <button id="btnExportUsers">Export Users JSON</button>
+      <button id="btnClearAll" class="danger">Clear All Demo Data</button>
+    </div>
+  </div>
+
+<script>
+  function users(){ return JSON.parse(localStorage.getItem('gms_users')||'{}') }
+  function saveUsers(u){ localStorage.setItem('gms_users', JSON.stringify(u)) }
+  function tournaments(){ return JSON.parse(localStorage.getItem('gms_tournaments')||'[]') }
+  function saveT(t){ localStorage.setItem('gms_tournaments', JSON.stringify(t)) }
+
+  function renderUsers(){
+    const u = users(); const keys=Object.keys(u);
+    if(keys.length===0) { $('users').innerHTML = '<div class="muted">No users</div>'; return }
+    $('users').innerHTML = keys.map(e=>`<div style="padding:8px;border-radius:8px;background:rgba(255,255,255,0.02);margin-bottom:8px">
+      <strong>${u[e].name}</strong><div class="muted">${e} — ${u[e].role}</div>
+      <div style="margin-top:6px"><button data-email="${e}" class="ban">Ban/Delete</button></div>
+    </div>`).join('');
+    document.querySelectorAll('.ban').forEach(b=>b.onclick=()=>{ if(confirm('Delete user '+b.dataset.email+'?')){ const uu=users(); delete uu[b.dataset.email]; saveUsers(uu); renderUsers(); }});
+  }
+
+  function renderTournaments(){
+    const t = tournaments();
+    if(t.length===0){ $('tournaments').innerHTML = '<div class="muted">No tournaments</div>'; return }
+    $('tournaments').innerHTML = t.map((tt,i)=>`<div style="padding:8px;border-radius:8px;background:rgba(255,255,255,0.02);margin-bottom:8px">
+      <strong>${tt.title}</strong><div class="muted">${tt.game} • ${tt.type} • ${tt.date||'—'}</div>
+      <div style="margin-top:6px"><button data-i="${i}" class="approve">Approve</button> <button data-i="${i}" class="del">Delete</button></div>
+    </div>`).join('');
+    document.querySelectorAll('.approve').forEach(b=>b.onclick=()=>{ alert('Tournament approved: '+t[b.dataset.i].title) });
+    document.querySelectorAll('.del').forEach(b=>b.onclick=()=>{ if(confirm('Delete tournament?')){ const arr=tournaments(); arr.splice(b.dataset.i,1); saveT(arr); renderTournaments(); }});
+  }
+
+  $('btnExportUsers').addEventListener('click', ()=>{
+    const data = JSON.stringify(users(), null, 2);
+    const url=URL.createObjectURL(new Blob([data],{type:'application/json'})); const a=document.createElement('a'); a.href=url; a.download='users.json'; a.click(); URL.revokeObjectURL(url);
+  });
+
+  $('btnClearAll').addEventListener('click', ()=>{
+    if(confirm('This will clear demo data: users, tournaments, matches, teams, wallets. Continue?')) {
+      localStorage.removeItem('gms_users'); localStorage.removeItem('gms_tournaments'); localStorage.removeItem('gms_matches'); localStorage.removeItem('gms_teams'); localStorage.removeItem('gms_wallet'); localStorage.removeItem('gms_members');
+      renderUsers(); renderTournaments(); alert('Cleared demo data');
+    }
+  });
+
+  // short alias
+  function $(id){ return document.getElementById(id) }
+
+  renderUsers(); renderTournaments();
+</script>
+</body>
+</html>

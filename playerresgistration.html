@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Module 3 - Player Registration</title>
+<style>
+    body{
+        font-family:Poppins;
+        background:linear-gradient(135deg,#1e3c72,#2a5298);
+        color:white; padding:30px;
+    }
+    .box{
+        width:700px; margin:auto;
+        background:#0004;
+        padding:20px; border-radius:15px;
+    }
+    input,button,select{width:100%;padding:10px;margin-top:10px;border:none;border-radius:8px;}
+    button{background:#ff006e;color:white;font-weight:bold;}
+</style>
+</head>
+<body>
+
+<div class="box">
+<h2>Player Registration</h2>
+
+<input id="p_name" placeholder="Player Name">
+<input id="p_id" placeholder="Gamer ID">
+<button onclick="addPlayer()">Add Player</button>
+
+<h3>Create Team</h3>
+<input id="team_name" placeholder="Team Name">
+<select id="team_members" multiple size="5"></select>
+<button onclick="createTeam()">Create Team</button>
+
+<h3>Players</h3>
+<div id="plist"></div>
+
+<h3>Teams</h3>
+<div id="tlist"></div>
+</div>
+
+<script>
+function getPlayers(){return JSON.parse(localStorage.getItem("players")||"[]");}
+function savePlayers(p){localStorage.setItem("players",JSON.stringify(p));}
+
+function addPlayer(){
+    let arr=getPlayers();
+    arr.push({name:p_name.value,id:p_id.value});
+    savePlayers(arr);
+    load();
+}
+
+function createTeam(){
+    let players=getPlayers();
+    let selected=[...team_members.selectedOptions].map(o=>players[o.value].name);
+    
+    let teams=JSON.parse(localStorage.getItem("teams")||"[]");
+    teams.push({team:team_name.value,members:selected});
+    localStorage.setItem("teams",JSON.stringify(teams));
+    load();
+}
+
+function load(){
+    let players=getPlayers();
+    team_members.innerHTML="";
+    plist.innerHTML="";
+    players.forEach((p,i)=>{
+        team_members.innerHTML+=<option value="${i}">${p.name} (${p.id})</option>;
+        plist.innerHTML+=<p>${p.name} - ${p.id}</p>;
+    });
+
+    let teams=JSON.parse(localStorage.getItem("teams")||"[]");
+    tlist.innerHTML="";
+    teams.forEach(t=>{
+        tlist.innerHTML+=<p><b>${t.team}</b> → ${t.members.join(", ")}</p>;
+    });
+}
+load();
+</script>
+
+</body>
+</html>

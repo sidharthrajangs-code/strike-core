@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Module 1 - Authentication & Profile</title>
+<style>
+    body{
+        font-family: Poppins, sans-serif;
+        background: linear-gradient(120deg,#1f1c2c,#928dab);
+        color: #fff;
+        padding: 30px;
+    }
+    .container{
+        width: 420px;
+        margin: auto;
+        background: rgba(0,0,0,0.3);
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 0 20px #000;
+    }
+    input,button,select{
+        width: 100%; padding: 10px; margin-top: 10px;
+        border-radius: 8px; border: none;
+    }
+    button{
+        background: #ff7b00;
+        color: white;
+        font-weight: bold;
+        cursor: pointer;
+    }
+    #profileArea{ display:none; }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Authentication Module</h2>
+    
+    <div id="authArea">
+        <h3>Create Account</h3>
+        <input id="reg_name" placeholder="Full Name">
+        <input id="reg_email" placeholder="Email">
+        <input id="reg_pass" type="password" placeholder="Password">
+        <select id="reg_role">
+            <option>Player</option>
+            <option>Admin</option>
+            <option>Organizer</option>
+        </select>
+        <button onclick="registerUser()">Register</button>
+
+        <hr>
+
+        <h3>Login</h3>
+        <input id="log_email" placeholder="Email">
+        <input id="log_pass" type="password" placeholder="Password">
+        <button onclick="loginUser()">Login</button>
+    </div>
+
+    <div id="profileArea">
+        <h3>Welcome <span id="pname"></span></h3>
+        <p><b>Role:</b> <span id="prole"></span></p>
+        <input id="edit_bio" placeholder="Update Bio">
+        <button onclick="updateBio()">Save Bio</button>
+        <button style="background:#e63946" onclick="logout()">Logout</button>
+    </div>
+</div>
+
+<script>
+function registerUser(){
+    let user = {
+        name: reg_name.value,
+        email: reg_email.value,
+        pass: reg_pass.value,
+        role: reg_role.value,
+        bio: ""
+    };
+    localStorage.setItem("gms_user", JSON.stringify(user));
+    alert("Registered Successfully!");
+}
+
+function loginUser(){
+    let u = JSON.parse(localStorage.getItem("gms_user"));
+    if(log_email.value === u.email && log_pass.value === u.pass){
+        authArea.style.display="none";
+        profileArea.style.display="block";
+        pname.textContent = u.name;
+        prole.textContent = u.role;
+    } else {
+        alert("Invalid Login!");
+    }
+}
+
+function updateBio(){
+    let u = JSON.parse(localStorage.getItem("gms_user"));
+    u.bio = edit_bio.value;
+    localStorage.setItem("gms_user", JSON.stringify(u));
+    alert("Bio Updated!");
+}
+
+function logout(){
+    authArea.style.display="block";
+    profileArea.style.display="none";
+}
+</script>
+
+</body>
+</html>

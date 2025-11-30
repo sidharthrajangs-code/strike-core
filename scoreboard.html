@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GMS • Module 4 — Matches & Scoreboard</title>
+<style>
+  :root{--bg:#091022;--card:#092034;--accent:#ffb86b;--muted:#bcd}
+  body{margin:0;font-family:Inter,Arial;background:linear-gradient(180deg,#071028,#06101a);color:#f4f9ff;padding:24px}
+  .wrap{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1fr 380px;gap:16px}
+  .card{background:linear-gradient(180deg,#072033,#041225);padding:16px;border-radius:12px}
+  input,button,select{padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit;width:100%}
+  .btn{background:linear-gradient(90deg,#ffb86b,#ff7b7b);border:none;padding:10px;border-radius:10px;cursor:pointer}
+  table{width:100%;border-collapse:collapse}
+  th,td{padding:8px;border-bottom:1px solid rgba(255,255,255,0.03);text-align:left}
+  .score{font-weight:800}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <main class="card">
+      <h2>Schedule Match</h2>
+      <input id="m_title" placeholder="Match title (e.g. Alpha vs Beta)">
+      <div style="display:flex;gap:8px">
+        <input id="m_teamA" placeholder="Team A">
+        <input id="m_teamB" placeholder="Team B">
+      </div>
+      <input id="m_time" type="datetime-local">
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button id="btnSchedule" class="btn" style="flex:1">Schedule Match</button>
+        <button id="btnSeed" style="background:transparent;border:1px solid rgba(255,255,255,0.04);padding:10px;border-radius:8px">Seed</button>
+      </div>
+
+      <hr style="opacity:.05">
+      <h3>Upcoming Matches</h3>
+      <table><

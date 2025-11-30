@@ -1,0 +1,134 @@
+/* Global Styles */
+body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Quantico', sans-serif;
+  background: #0b0f19;
+  color: white;
+}
+
+/* Header */
+header {
+  text-align: center;
+  padding: 20px 0;
+}
+
+.logo {
+  width: 160px;
+  height: auto;
+}
+
+/* Container Layout */
+.container {
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  min-height: 80vh;
+  width: 90%;
+  margin: auto;
+  margin-top: 20px;
+}
+
+/* Left Panel */
+.left {
+  width: 40%;
+  background: #111827;
+  padding: 40px;
+  border-radius: 10px;
+}
+
+.left ul {
+  list-style: none;
+  padding: 0;
+}
+
+.left ul li {
+  font-size: 22px;
+  padding: 12px 0;
+  border-bottom: 1px solid #2b3242;
+}
+
+/* Right Panel (Form) */
+.right {
+  width: 55%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.form-box {
+  width: 80%;
+  background: #1f2937;
+  padding: 40px;
+  border-radius: 12px;
+  box-shadow: 0 0 12px rgba(255,255,255,0.1);
+}
+
+.form-box h2 {
+  margin-bottom: 20px;
+  font-size: 32px;
+  text-align: center;
+}
+
+/* Input Fields */
+form input[type="email"],
+form input[type="password"],
+form input[type="text"] {
+  width: 100%;
+  padding: 12px;
+  margin: 10px 0;
+  border-radius: 6px;
+  border: none;
+  font-size: 16px;
+}
+
+/* Gender Section */
+.gender-box {
+  margin: 15px 0;
+  color: #ddd;
+  font-size: 15px;
+}
+
+.gender-box label {
+  margin-right: 20px;
+}
+
+/* Button Styling */
+button {
+  width: 100%;
+  padding: 12px;
+  margin-top: 12px;
+  border: none;
+  border-radius: 6px;
+  background: #2563eb;
+  color: white;
+  font-size: 18px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+button:hover {
+  background: #1d4ed8;
+}
+
+/* Search Result */
+#searchResult {
+  color: #d1d5db;
+}
+
+/* Responsive Design */
+@media (max-width: 900px) {
+  .container {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .left, .right {
+    width: 100%;
+    padding: 20px;
+  }
+
+  .form-box {
+    width: 100%;
+  }
+}

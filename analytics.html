@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GMS • Module 8 — Reports & Analytics</title>
+<style>
+  :root{--bg:#071225;--card:#071a2b;--accent:#7c3aed;--muted:#9fb}
+  body{margin:0;font-family:Inter,Arial;background:linear-gradient(180deg,#04101a,#071225);color:#eaf6ff;padding:24px}
+  .wrap{max-width:1000px;margin:0 auto}
+  .card{background:linear-gradient(180deg,#072033,#041225);padding:16px;border-radius:12px;margin-bottom:12px}
+  button{padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:linear-gradient(90deg,#7c3aed,#06b6d4);color:white}
+  table{width:100%;border-collapse:collapse;margin-top:12px}
+  th,td{padding:8px;border-bottom:1px solid rgba(255,255,255,0.03)}
+  .muted{color:var(--muted)}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h2>Reports & Analytics</h2>
+      <p class="muted">Generate simple usage & revenue summaries from demo data stored in browser.</p>
+      <div style="display:flex;gap:8px">
+        <button id="btnRun">Generate Reports</button>
+        <button id="btnExport">Export Summary</button>
+      </div>
+      <div id="out" style="margin-top:12px"></div>
+    </div>
+  </div>
+
+<script>
+  const $=id=>document.getElementById(id);
+  function runReports(){
+    const users = JSON.parse(localStorage.getItem('gms_users')||'{}');
+    const tournaments = JSON.parse(localStorage.getItem('gms_tournaments')||'[]');
+    const matches = JSON.parse(localStorage.getItem('gms_matches')||'[]');
+    const wallet = JSON.parse(localStorage.getItem('gms_wallet')||'{}');
+
+    const totalUsers = Object.keys(users).length;
+    const roleCounts = Object.values(users).reduce((acc,u)=>{ acc[u.role]=(acc[u.role]||0)+1; return acc },{});
+    const totalTournaments = tournaments.length;
+    const scheduledMatches = matches.length;
+    const revenue = Object.values(wallet).reduce((sum,w)=> sum + (w.history? w.history.filter(h=>h.type==='credit').reduce((a,b)=>a+b.amount,0) : 0), 0);
+
+    const summary = { totalUsers, roleCounts, totalTournaments, scheduledMatches, revenue };
+    $('out').innerHTML = `<h3>Summary</h3>
+      <table><tbody>
+        <tr><th>Total users</th><td>${totalUsers}</td></tr>
+        <tr><th>Roles</th><td>${JSON.stringify(roleCounts)}</td></tr>
+        <tr><th>Total tournaments</th><td>${totalTournaments}</td></tr>
+        <tr><th>Scheduled matches</th><td>${scheduledMatches}</td></tr>
+        <tr><th>Simulated revenue</th><td>${revenue}</td></tr>
+      </tbody></table>
+      <div style="margin-top:10px"><h4>Top tournaments</h4><div id="tlist">${tournaments.slice(0,6).map(t=><div style="padding:6px;border-radius:6px;background:rgba(255,255,255,0.02);margin-bottom:6px">${t.title} — ${t.game}</div>).join('') || '<div class="muted">none</div>'}</div></div>`;
+
+    return summary;
+  }
+
+  $('btnRun').addEventListener('click', ()=>{ runReports(); });
+
+  $('btnExport').addEventListener('click', ()=>{
+    const s = runReports();
+    const url = URL.createObjectURL(new Blob([JSON.stringify(s,null,2)], {type:'application/json'}));
+    const a=document.createElement('a'); a.href=url; a.download='gms_summary.json'; a.click(); URL.revokeObjectURL(url);
+  });
+</script>
+</body>
+</html>

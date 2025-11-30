@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Module 2 - Tournament Management</title>
+<style>
+    body{
+        font-family: Poppins;
+        background: linear-gradient(135deg,#0f0c29,#302b63,#24243e);
+        color:white; padding:30px;
+    }
+    .box{
+        width:800px; margin:auto;
+        background:rgba(255,255,255,0.1);
+        padding:20px; border-radius:15px;
+        box-shadow:0 0 20px #000;
+    }
+    input,select,button{
+        width:100%; padding:12px;
+        border-radius:8px; border:none;
+        margin-top:10px;
+    }
+    button{background:#00bbf9;color:#fff;font-weight:bold;}
+    table{width:100%;margin-top:20px;background:#111;}
+    th,td{padding:12px;text-align:left;}
+</style>
+</head>
+<body>
+
+<div class="box">
+<h2>Tournament Management</h2>
+
+<h3>Create Tournament</h3>
+<input id="t_title" placeholder="Tournament Title">
+<select id="t_type">
+    <option>Solo</option>
+    <option>Squad</option>
+</select>
+<input id="t_game" placeholder="Game Name">
+<input id="t_date" type="date">
+<button onclick="createTournament()">Create</button>
+
+<h3>All Tournaments</h3>
+<table border="1">
+<thead>
+<tr><th>Title</th><th>Game</th><th>Type</th><th>Date</th></tr>
+</thead>
+<tbody id="tbody"></tbody>
+</table>
+</div>
+
+<script>
+function createTournament(){
+    let t = {
+        title: t_title.value,
+        type: t_type.value,
+        game: t_game.value,
+        date: t_date.value
+    };
+    let arr = JSON.parse(localStorage.getItem("tournaments") || "[]");
+    arr.push(t);
+    localStorage.setItem("tournaments", JSON.stringify(arr));
+    load();
+}
+
+function load(){
+    let arr = JSON.parse(localStorage.getItem("tournaments") || "[]");
+    tbody.innerHTML="";
+    arr.forEach(x=>{
+        tbody.innerHTML += `<tr>
+            <td>${x.title}</td>
+            <td>${x.game}</td>
+            <td>${x.type}</td>
+            <td>${x.date}</td>
+        </tr>`;
+    });
+}
+load();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,185 @@
+<html>
+  <head>
+    <title>strike core – Login</title>
+    <link rel="stylesheet" href="login.css">
+    <link href="https://fonts.googleapis.com/css2?family=Quantico:wght@400;700&display=swap" rel="stylesheet">
+
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+  <script>
+    function pageLoaded() {
+      alert("Welcome back to strike core ");
+    }
+
+    function goToHome() {
+      const email = document.getElementById("email").value;
+      const pass = document.getElementById("password").value;
+      const btn = document.querySelector("button[type='submit']");
+
+      if (email === "" || pass === "") {
+        showMessage("All fields are required!", "red");
+        return false;
+      }
+
+      $(btn).text("Signing in...").prop("disabled", true);
+
+      let x = new XMLHttpRequest();
+
+      x.timeout =5000;
+      x.ontimeout = function () {
+        showMessage("Server timeout. Try again.", "orange");
+        resetButton(btn);
+      };
+
+      x.onerror = function () {
+        showMessage("Network Error. Check your internet.", "red");
+        resetButton(btn);
+      };
+
+      x.onreadystatechange = function () {
+        if (this.readyState == 4) {
+          handleStatus(this.status);
+          resetButton(btn);
+        }
+      };
+
+      x.open("POST", "https://jsonplaceholder.typicode.com/posts", true);
+      x.setRequestHeader("Content-Type", "application/json");
+
+      x.send(JSON.stringify({ email: email, password: pass }));
+
+      return false;
+    }
+
+    function handleStatus(status) {
+      switch (status) {
+        case 200:
+        case 201:
+          showMessage("Login successful! Redirecting...", "lime");
+          setTimeout(() => {
+            window.location = "homepage.html";
+          }, 1500);
+          break;
+
+        case 400:
+          showMessage("Bad Request – Invalid input!", "orange");
+          shakeForm();
+          break;
+
+        case 401:
+        case 403:
+          showMessage("Unauthorized – Wrong credentials!", "red");
+          shakeForm();
+          break;
+
+        case 404:
+          showMessage("Server not found (404).", "red");
+          break;
+
+        case 500:
+          showMessage("Server error. Try later.", "red");
+          break;
+
+        default:
+          showMessage("Unexpected error: " + status, "red");
+      }
+    }
+
+    function showMessage(msg, color) {
+      let p = document.getElementById("ajaxMsg");
+      p.innerHTML = msg;
+      p.style.color = color;
+    }
+
+    function resetButton(btn) {
+      $(btn).text("Sign In").prop("disabled", false);
+    }
+
+    function shakeForm() {
+      $(".form-box").css("animation", "shake 0.4s");
+      setTimeout(() => {
+        $(".form-box").css("animation", "");
+      }, 400);
+    }
+
+    function highlightField(x) {
+      x.style.background = "#d0f0ff";
+    }
+
+    function removeHighlight(x) {
+      x.style.background = "white";
+    }
+
+    function searchProduct() {
+      var text = document.getElementById("searchBox").value;
+      document.getElementById("searchResult").innerHTML =
+        "You searched for: <b>" + text + "</b>";
+      return false;
+    }
+  </script>
+
+  <style>
+    @keyframes shake {
+      0% {transform: translateX(0);}
+      25% {transform: translateX(-5px);}
+      50% {transform: translateX(5px);}
+      75% {transform: translateX(-5px);}
+      100% {transform: translateX(0);}
+    }
+  </style>
+
+
+  </head>
+
+  <body onload="pageLoaded()">
+
+    <header>
+      <img src="images/logo.png" class="logo" alt="Thread Theory Logo">
+    </header>
+
+    <div class="container">
+
+      <div class="left">
+        <ul>
+          <li>digital games unlocked</li>
+          <li>Statement Pieces</li>
+          <li>Crafted Comfort</li>
+          <li>Assured Quality</li>
+        </ul>
+      </div>
+
+      <div class="right">
+        <div class="form-box">
+          <h2>Login</h2>
+
+          <form onsubmit="return goToHome()">
+            <input type="email" id="email" placeholder="Email" onfocus="highlightField(this)"
+              onblur="removeHighlight(this)">
+
+            <input type="password" id="password" placeholder="Password" onfocus="highlightField(this)"
+              onblur="removeHighlight(this)">
+
+            <div class="gender-box">
+              <label><input type="radio" name="gender"> Female</label>
+              <label><input type="radio" name="gender"> Male</label>
+            </div>
+
+            <button type="submit">Sign In</button>
+            <p id="ajaxMsg" style="margin-top:10px; font-size:14px;"></p>
+          </form>
+
+          <h3>Quick Search</h3>
+
+          <form onsubmit="return searchProduct()">
+            <input type="text" id="searchBox" placeholder="Search Products" onfocus="highlightField(this)"
+              onblur="removeHighlight(this)">
+            <button type="submit">Search</button>
+          </form>
+
+          <p id="searchResult" style="margin-top:10px; color:#fff; font-size:14px;"></p>
+
+        </div>
+      </div>
+    </div>
+  </body>
+  </html>
